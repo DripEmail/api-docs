@@ -190,8 +190,7 @@ These limits are in addition to the API-wide [rate limits](#rate-limiting).
 
 ## Image failure reasons
 
-When an image's `status` is `failed`, its `failure_reason` explains why. Messages for URL imports
-start with "Url", and messages for uploads start with "File". Common reasons include:
+When an image's `status` is `failed`, its `failure_reason` explains why. Common reasons include:
 
 <table>
   <thead>
