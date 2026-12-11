@@ -49,7 +49,7 @@
     </tr>
     <tr>
       <td><code>status</code></td>
-      <td>The workflow's status whether <code>draft</code>, <code>active</code>, or <code>paused</code>.</td>
+      <td>The workflow's status: <code>draft</code>, <code>active</code>, <code>paused</code>, or <code>admin_paused</code> (paused by Drip).</td>
     </tr>
     <tr>
       <td><code>created_at</code></td>
@@ -110,7 +110,7 @@ client.listAllWorkflows(options)
   "links": { ... },
   "meta": {
     "page": 1,
-    "sort": "sort_order",
+    "sort": "created_at",
     "direction": "desc",
     "count": 5,
     "total_pages": 1,
@@ -120,6 +120,47 @@ client.listAllWorkflows(options)
   "workflows": [ ... ]
 }
 ```
+
+**Meta properties**
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>page</code></td>
+      <td>The page returned.</td>
+    </tr>
+    <tr>
+      <td><code>sort</code></td>
+      <td>The sort field applied: <code>created_at</code> or <code>name</code>.</td>
+    </tr>
+    <tr>
+      <td><code>direction</code></td>
+      <td>The sort direction applied: <code>asc</code> or <code>desc</code>.</td>
+    </tr>
+    <tr>
+      <td><code>count</code></td>
+      <td>The number of workflows on this page.</td>
+    </tr>
+    <tr>
+      <td><code>status</code></td>
+      <td>The status filter applied, or <code>all</code>. A list of statuses when the filter matches several.</td>
+    </tr>
+    <tr>
+      <td><code>total_pages</code></td>
+      <td>The number of pages.</td>
+    </tr>
+    <tr>
+      <td><code>total_count</code></td>
+      <td>The number of workflows across all pages.</td>
+    </tr>
+  </tbody>
+</table>
 
 ### HTTP Endpoint
 
@@ -145,7 +186,7 @@ client.listAllWorkflows(options)
     </tr>
     <tr>
       <td><code>direction</code></td>
-      <td>Optional. Filter sort direction with: <code>asc</code> or <code>desc</code>. Defaults to <code>asc</code>.</td>
+      <td>Optional. Filter sort direction with: <code>asc</code> or <code>desc</code>. Defaults to <code>desc</code>.</td>
     </tr>
   </tbody>
 </table>
@@ -478,7 +519,8 @@ branch still has an id.
 </table>
 
 An `interrupt` node is a goal: the triggers beneath it are goal triggers rather than entry
-triggers, and they carry `entry_point: false`. A node's `status` is `active` or `draft`.
+triggers, and they carry `entry_point: false`. An action's `status` is `active` or `draft`; a draft
+step is skipped when the workflow runs. A trigger's `status` is always `active`.
 
 New fields may be added to any node at any time. Ignore fields you do not recognize.
 
@@ -494,9 +536,52 @@ configured.
 
 `incomplete` is `true` whenever a node is not fully configured, whether because no type has been
 chosen, because the node is blocked, or because it carries any `actions_required`. A decision whose
-criteria have not been set is incomplete in the same way. `actions_required` lists what is missing,
-as an array of `{ "code": ..., "message": ... }` objects, in the same shape
-[List all workflow triggers](#list-all-workflow-triggers) returns.
+criteria have not been set is incomplete in the same way. A delay is incomplete until its wait is
+set.
+
+`actions_required` lists what is missing or invalid, the same rows the workflow editor's to-do list
+shows, in the same shape [List all workflow triggers](#list-all-workflow-triggers) returns:
+
+```json
+{
+  "kind": "error",
+  "code": "presence_error",
+  "attribute": "tag",
+  "message": "Tag is required",
+  "blocking": true
+}
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>kind</code></td>
+      <td><code>todo</code> (something left to set up) or <code>error</code> (a validation error).</td>
+    </tr>
+    <tr>
+      <td><code>code</code></td>
+      <td>A machine-readable reason, e.g. <code>configure_decision</code> or <code>presence_error</code>. New codes may appear.</td>
+    </tr>
+    <tr>
+      <td><code>attribute</code></td>
+      <td>The field an <code>error</code> row is about. <code>null</code> on <code>todo</code> rows.</td>
+    </tr>
+    <tr>
+      <td><code>message</code></td>
+      <td>A human-readable description. May be <code>null</code>.</td>
+    </tr>
+    <tr>
+      <td><code>blocking</code></td>
+      <td><code>true</code> when the row stops the workflow from being activated. Rows on draft steps never block.</td>
+    </tr>
+  </tbody>
+</table>
 
 Some configuration is never published. A `drip/http_post` action responds with an empty
 `properties` object and no `derived.summary`, because its endpoint URL and request headers are
@@ -714,15 +799,15 @@ const body = await response.json();
     </tr>
     <tr>
       <td><code>email_id</code></td>
-      <td>The value the <a href="#metrics">Metrics</a> endpoint returns as <code>email_id</code> for this email, so it joins the email to its performance. Not the id this endpoint takes; use <code>id</code>.</td>
+      <td>The value the <a href="#metrics">Metrics</a> endpoint returns as <code>email_id</code> for this email, so it joins the email to its performance. Not the id this endpoint takes; use <code>id</code>. May be null when the email has no content yet.</td>
     </tr>
     <tr>
       <td><code>name</code></td>
-      <td>The name assigned to the email.</td>
+      <td>The name assigned to the email. May be null.</td>
     </tr>
     <tr>
       <td><code>builder_type</code></td>
-      <td>The editor the email was built with, whether <code>text</code> or <code>visual</code> (the Visual Email Builder).</td>
+      <td>The editor the email was built with, whether <code>text</code> or <code>visual</code> (the Visual Email Builder). May be null when the email has no content yet.</td>
     </tr>
     <tr>
       <td><code>from_name</code></td>
@@ -1181,18 +1266,69 @@ client.listTriggers(workflowId)
       "trigger_type": "submitted_landing_page",
       "provider": "leadpages",
       "properties": {
-        "landing_page": "My Landing Page"
+        "landing_page": "My Landing Page",
+        "source": "leadpages"
       },
+      "incomplete": true,
       "actions_required": [
         {
+          "kind": "todo",
           "code": "configure_provider",
-          "message": "Configure your LeadPages connection"
+          "attribute": null,
+          "message": "Configure your LeadPages connection",
+          "blocking": false
         }
       ]
     }
   ]
 }
 ```
+
+The response's `triggers` property is an array of every trigger in the workflow, including goal
+triggers beneath an `interrupt`.
+
+**Properties**
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>id</code></td>
+      <td>The trigger's node id, the same <code>id</code> <a href="#fetch-a-workflow-39-s-details">Fetch a workflow's details</a> returns for it.</td>
+    </tr>
+    <tr>
+      <td><code>type</code></td>
+      <td>Always <code>trigger</code>.</td>
+    </tr>
+    <tr>
+      <td><code>trigger_type</code></td>
+      <td>The automation trigger type.</td>
+    </tr>
+    <tr>
+      <td><code>provider</code></td>
+      <td>The provider the trigger comes from. Fetch a workflow's details calls it <code>provider_id</code>.</td>
+    </tr>
+    <tr>
+      <td><code>properties</code></td>
+      <td>The trigger's configuration as stored, the same object Fetch a workflow's details returns.</td>
+    </tr>
+    <tr>
+      <td><code>incomplete</code></td>
+      <td><code>true</code> when no trigger type is chosen or <code>actions_required</code> is not empty.</td>
+    </tr>
+    <tr>
+      <td><code>actions_required</code></td>
+      <td>What is missing or invalid, as described in <a href="#node-configuration">Node configuration</a>.</td>
+    </tr>
+  </tbody>
+</table>
+
+Create and update return the same trigger object.
 
 ### HTTP Endpoint
 
@@ -1281,12 +1417,17 @@ client.createTrigger(workflowId, payload)
       "provider": "leadpages",
       "trigger_type": "submitted_landing_page",
       "properties": {
-        "landing_page": "My Landing Page"
+        "landing_page": "My Landing Page",
+        "source": "leadpages"
       },
+      "incomplete": true,
       "actions_required": [
         {
+          "kind": "todo",
           "code": "configure_provider",
-          "message": "Configure your LeadPages connection"
+          "attribute": null,
+          "message": "Configure your LeadPages connection",
+          "blocking": false
         }
       ]
     }
@@ -1403,12 +1544,17 @@ client.updateTrigger(workflowId, triggerId, payload)
       "provider": "leadpages",
       "trigger_type": "submitted_landing_page",
       "properties": {
-        "landing_page": "My Landing Page"
+        "landing_page": "My Landing Page",
+        "source": "leadpages"
       },
+      "incomplete": true,
       "actions_required": [
         {
+          "kind": "todo",
           "code": "configure_provider",
-          "message": "Configure your LeadPages connection"
+          "attribute": null,
+          "message": "Configure your LeadPages connection",
+          "blocking": false
         }
       ]
     }
