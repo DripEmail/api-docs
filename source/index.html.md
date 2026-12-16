@@ -23,6 +23,7 @@ includes_rest_api:
   - rest/conversions
   - rest/events
   - rest/forms
+  - rest/images
   - rest/metrics
   - rest/orders
   - rest/segments
