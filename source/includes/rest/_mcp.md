@@ -39,7 +39,7 @@ Leave out `--scope user` to add Drip to the current project only. See
 Add Drip as a custom connector. Once added, it works in every Claude client, including Claude on
 the web, Claude Desktop and the mobile apps.
 
-1. Go to **Customize > Connectors**.
+1. Open Claude's connectors page, at [claude.ai/customize/connectors](https://claude.ai/customize/connectors).
 2. Click **+ Add**, then **Add custom connector**.
 3. Enter `https://api.getdrip.com/mcp` as the remote MCP server URL and click **Continue**.
 4. Check the name Claude filled in, and change it to `Drip` if you like.
@@ -97,8 +97,8 @@ asks you to, sign in to Drip and approve the connection. See
 Call `list_accounts` first. It returns the Drip accounts the connection can access, and every
 account-level tool takes one of their ids as its `account_id` argument.
 
-Some tools that can't be undone, or that affect many records, ask the agent to confirm with you
-before they run.
+Drip flags tools that can't be undone, or that affect many records, as needing confirmation, and
+your client should ask you before running them.
 
 The tools are built on the REST API in this reference. Your client lists the full set, which
 depends on the access you approved and on the features enabled for your accounts. The families,

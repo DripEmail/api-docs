@@ -15,4 +15,5 @@ To connect an AI assistant or agent to Drip, use the MCP server: it signs in wit
 - [Events](https://developer.drip.com/#events): record custom events
 - [Workflows](https://developer.drip.com/#workflows): workflows, triggers and subscribers
 - [JS API](https://developer.drip.com/#js-section): the JavaScript API for your website
+- [Custom Dynamic Content](https://developer.drip.com/#cdc-section): content fetched into emails at send time
 - [Shopper Activity](https://developer.drip.com/#shopper-activity-section): cart, order and product activity
