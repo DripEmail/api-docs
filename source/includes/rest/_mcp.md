@@ -100,7 +100,8 @@ account-level tool takes one of their ids as its `account_id` argument.
 Drip flags tools that can't be undone, or that affect many records, as needing confirmation, and
 your client should ask you before running them.
 
-The tools are built on the REST API in this reference. Your client lists the full set, which
+The tools are built on the REST API in this reference, and they follow the same account access
+rules as the REST API. Your client lists the full set, which
 depends on the access you approved and on the features enabled for your accounts. The families,
 with a few tools from each:
 
@@ -114,5 +115,6 @@ with a few tools from each:
 - **Workflows**: `list_workflows`, `get_workflow`, `activate_workflow`, `pause_workflow`
 - **Forms and segments**: `list_forms`, `get_form`, `list_segments`, `get_segment`
 - **Email metrics**: `get_email_metrics`, `get_email_link_metrics`, `get_email_link_subscribers`
-- **Images**: `list_images`, `get_image`, `import_image`, `update_image`
+- **Images (beta)**: `list_images`, `get_image`, `import_image`, `update_image`. These need the
+  Images beta enabled on the account.
 - **Webhooks**: `list_webhooks`, `get_webhook`, `create_webhook`, `delete_webhook`
