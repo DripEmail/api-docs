@@ -36,21 +36,23 @@ Leave out `--scope user` to add Drip to the current project only. See
 
 ## Claude and Claude Desktop
 
-Add Drip as a custom connector. It's available in Claude on the web and in Claude Desktop.
+Add Drip as a custom connector. Once added, it works in every Claude client, including Claude on
+the web, Claude Desktop and the mobile apps.
 
 1. Go to **Customize > Connectors**.
 2. Click **+ Add**, then **Add custom connector**.
-3. Name the connector `Drip`, enter `https://api.getdrip.com/mcp` as the remote MCP server URL,
-   and click **Continue**.
-4. Review the authentication settings Claude detected, click **Continue**, then click **Add**.
-   You don't need your own OAuth client or any request headers.
-5. Sign in to Drip and approve the connection.
+3. Enter `https://api.getdrip.com/mcp` as the remote MCP server URL and click **Continue**.
+4. Check the name Claude filled in, and change it to `Drip` if you like.
+5. Under **Sign-in method**, choose **OAuth**, then **Automatic registration (DCR)**. You don't
+   need your own OAuth client or any extra headers.
+6. Click **Add**, then sign in to Drip and approve the connection.
 
 On Team and Enterprise plans, an Owner adds the connector under **Organization settings >
-Connectors**, and each member then clicks **Connect** on it. See
+Connectors** (click **Add**, then **Custom** > **Web**). Each member then finds it on their
+connectors page and clicks **Connect**. See
 [Get started with custom connectors using remote MCP](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
 
-## Cursor
+## Cursor and Grok Build
 
 > Add to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
 
@@ -64,34 +66,30 @@ Connectors**, and each member then clicks **Connect** on it. See
 }
 ```
 
-Add the configuration to `~/.cursor/mcp.json` for all of your projects, or to `.cursor/mcp.json`
-in one project. Cursor signs in with OAuth the first time it connects. See
-[Cursor's MCP docs](https://cursor.com/docs/context/mcp).
+Cursor is now Grok Build. Add the configuration to `~/.cursor/mcp.json` for all of your
+projects, or to `.cursor/mcp.json` in one project; the Grok Build editor and terminal app both
+read it. Grok Build signs in with OAuth the first time it connects. See
+[Grok Build's MCP docs](https://docs.grok.com/build/agents-window/mcp).
 
 ## VS Code
 
-> Add Drip to your VS Code user profile:
-
-```bash
-code --add-mcp '{"name":"drip","type":"http","url":"https://api.getdrip.com/mcp"}'
-```
-
-> Or add it to one workspace in `.vscode/mcp.json`:
+> Add to `~/.copilot/mcp-config.json`:
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "drip": {
       "type": "http",
-      "url": "https://api.getdrip.com/mcp"
+      "url": "https://api.getdrip.com/mcp",
+      "tools": ["*"]
     }
   }
 }
 ```
 
-Run `code --add-mcp` to add Drip to your user profile, or add the configuration to
-`.vscode/mcp.json` to add it to one workspace. VS Code opens a browser window to sign in the
-first time it connects. See
+Add the configuration to `~/.copilot/mcp-config.json`, or run **MCP: Add Server** from the
+Command Palette, enter `https://api.getdrip.com/mcp`, and choose **Copilot Global**. When VS Code
+asks you to, sign in to Drip and approve the connection. See
 [VS Code's MCP configuration reference](https://code.visualstudio.com/docs/copilot/reference/mcp-configuration).
 
 ## Using the Tools
@@ -103,9 +101,9 @@ Some tools that can't be undone, or that affect many records, ask the agent to c
 before they run.
 
 The tools are built on the REST API in this reference. Your client lists the full set, which
-depends on the access you approved. The families, with a few tools from each:
+depends on the access you approved and on the features enabled for your accounts. The families,
+with a few tools from each:
 
-<!-- Generated 2026-11-06 from the Drip MCP server's tool definitions (examples per family, not the full list); regenerate rather than hand-edit. -->
 - **Accounts and users**: `list_accounts`, `get_account`, `whoami`
 - **Subscribers**: `list_subscribers`, `get_subscriber`, `create_or_update_subscriber`, `delete_subscriber`
 - **Tags and custom fields**: `list_tags`, `apply_tag`, `remove_tag`, `list_custom_fields`
@@ -115,5 +113,6 @@ depends on the access you approved. The families, with a few tools from each:
 - **Email series campaigns**: `list_campaigns`, `get_campaign`, `activate_campaign`, `pause_campaign`
 - **Workflows**: `list_workflows`, `get_workflow`, `activate_workflow`, `pause_workflow`
 - **Forms and segments**: `list_forms`, `get_form`, `list_segments`, `get_segment`
-- **Email metrics**: `get_email_metrics`
+- **Email metrics**: `get_email_metrics`, `get_email_link_metrics`, `get_email_link_subscribers`
+- **Images**: `list_images`, `get_image`, `import_image`, `update_image`
 - **Webhooks**: `list_webhooks`, `get_webhook`, `create_webhook`, `delete_webhook`
