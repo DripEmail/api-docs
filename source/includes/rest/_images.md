@@ -1,5 +1,7 @@
 # Images
 
+<aside class="notice">The Images API is in beta. It works only on accounts with the Images beta enabled.</aside>
+
 The Images API manages your account's image library: the same images you see when you add an
 image to an email in Drip. You can list and fetch images, add new ones by importing them from a
 public URL or by uploading a file, rename them, and delete them.
