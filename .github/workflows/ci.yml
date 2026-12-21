@@ -14,10 +14,13 @@ jobs:
 
       - uses: DeterminateSystems/nix-installer-action@v22
 
+      - id: nix-version
+        run: echo "v=$(nix --version | tr -c 'A-Za-z0-9.\n' '-')" >> "$GITHUB_OUTPUT"
+
       - uses: nix-community/cache-nix-action@v7
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-
+          primary-key: nix-${{ runner.os }}-${{ steps.nix-version.outputs.v }}-${{ hashFiles('flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-${{ steps.nix-version.outputs.v }}-
 
       - uses: actions/cache@v6
         with:
